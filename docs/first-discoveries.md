@@ -26,3 +26,13 @@
 | 未実施 | — | — | — | — | — |
 
 不具合は再現手順、操作上の迷いは発生した画面、好評な点は具体的な場面を記録し、公開前に直す項目と再検証方法を決める。
+
+## 画面例
+
+Web版の確認用画像。日本語は390×844、英語は320×568。抽選の再現にはテスト専用の固定乱数を使用した。
+
+| 初回 | 1語目 | つながりの発見 | 図鑑 |
+| --- | --- | --- | --- |
+| ![初回](previews/first-discoveries/intro-ja.png) | ![最初の語](previews/first-discoveries/first-ja.png) | ![光でつながる2語](previews/first-discoveries/connection-ja.png) | ![図鑑](previews/first-discoveries/gallery.png) |
+
+[英語の小画面](previews/first-discoveries/connection-en.png)・[共有画像の日本語版](previews/first-discoveries/share-ja.png)・[英語版](previews/first-discoveries/share-en.png)
