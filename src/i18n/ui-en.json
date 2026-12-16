@@ -1,4 +1,10 @@
 {
+  "共有カードを見る": "Preview share card",
+  "画像を保存": "Save image",
+  "文章を共有": "Share text",
+  "画像を共有・保存": "Share or save image",
+  "プレビューを閉じる": "Close preview",
+  "共有できませんでした。もう一度お試しください。": "Could not share. Please try again.",
   "読み込み中": "Loading",
   "開封中": "Opening",
   "コンプリート": "Complete",

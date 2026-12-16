@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { ReferenceLink } from '../../components/ReferenceLink';
 import { Capsule } from '../../components/Capsule';
 import { baseGraph } from '../../knowledge/base';
+import { ShareCard } from '../../components/ShareCard';
 import { KnowledgeCard } from '../../components/KnowledgeCard';
 import { NativeText } from '../../components/native-ui/NativeText';
 import { NavigationRow } from '../../components/native-ui/NavigationRow';
@@ -59,6 +60,7 @@ function Article({id,opening}:{id:string;opening:boolean}) {
         </View>
         <View style={{gap:spacing.sm}}><NativeText variant="label">参考資料</NativeText>{baseGraph.nodes[word.id].evidence.map(item => <ReferenceLink key={item.url} title={item.title} url={item.url} />)}</View>
         <NativeText variant="caption">試作用原稿 · 公開用の校閲・出典確認は未実施です。</NativeText>
+        <ShareCard node={baseGraph.nodes[word.id]} />
         <Action title="Mapで見る" onPress={() => router.navigate({ pathname: '/', params: { reveal:'', focus: word.id, fresh: String(Date.now()) } })} />
         {!exhausted && remaining>0 && <Action title={`ガチャをひく（あと${remaining}回）`} secondary disabled={!canDraw} loading={busy} onPress={()=>{void draw();}}/>}
         {error && <NativeText accessibilityRole="alert">{error}</NativeText>}

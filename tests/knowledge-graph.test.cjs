@@ -201,3 +201,16 @@ test('collection excludes retired IDs, counts each pair once and suggests only e
   assert.notEqual(revisit(items,'2026-11-04',0),'ccd');
   assert.deepEqual([4,5,9,10,topicIds.length].map(milestone),[false,true,false,true,true]);
 });
+
+test('share card line breaks retain all text in both languages', () => {
+  const {shareLines} = load('src/knowledge/shareLines.ts');
+  const english = JSON.parse(fs.readFileSync('src/i18n/content-en.json','utf8')).topics;
+  for (const word of load('src/data/keywords.ts').allKeywords) {
+    for (const content of [word, english[word.id]]) {
+      for (const [field,limit] of [['name',10],['category',20],['introduction',15]]) {
+        const text=content[field];
+        assert.equal(shareLines(text,limit).join('').replaceAll(' ',''),text.replaceAll(' ',''));
+      }
+    }
+  }
+});

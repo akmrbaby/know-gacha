@@ -2,6 +2,7 @@
 
 | 文書 | 役割 | 状態 |
 | --- | --- | --- |
+| [card-sharing.md](card-sharing.md) | 開封済みの語を画像で共有 | 実装・Web保存確認、実機未確認 |
 | [collection.md](collection.md) | 分野をまたぐ関係・図鑑・お気に入り・再読・教材追加 | 実装・Web確認、実機未確認 |
 | [first-discoveries.md](first-discoveries.md) | 初回抽選・知識カード・発見の表示 | 実装・自動検査・Web確認済み、実機未確認 |
 | [testflight-ci.md](testflight-ci.md) | TestFlight用の手動productionビルド・送信と初回設定 | ワークフロー実装済み、外部認証設定・ビルド・送信・実機は未検証 |
