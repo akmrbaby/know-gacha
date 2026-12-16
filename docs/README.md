@@ -2,6 +2,7 @@
 
 | 文書 | 役割 | 状態 |
 | --- | --- | --- |
+| [first-discoveries.md](first-discoveries.md) | 初回抽選・知識カード・発見の表示 | 実装・自動検査・Web確認済み、実機未確認 |
 | [testflight-ci.md](testflight-ci.md) | TestFlight用の手動productionビルド・送信と初回設定 | ワークフロー実装済み、外部認証設定・ビルド・送信・実機は未検証 |
 | [review/thirty-topics.md](review/thirty-topics.md) | 抽選対象30語の日英本文と参考資料をまとめた校閲原稿 | 原稿抽出済み、ユーザー校閲待ち |
 | [initial-three-draws.md](initial-three-draws.md) | 新規は初期3回・既存残高の保持・30語の校閲原稿 | 実装・自動テスト・Web・iOS export済み、実機/教材校閲待ち |

@@ -48,8 +48,8 @@ function verifyMotion(frames){assert.ok(frames.some(f=>f.top<-10&&f.bottom>4&&f.
   for(const failure of ['abort','stall']){
    const page=await browser.newPage({locale:'ja-JP',viewport:{width:390,height:844},reducedMotion:'no-preference'});let intercepted=0;
    await page.route(/gacha-mascot/,async route=>{intercepted++;if(failure==='stall')await new Promise(resolve=>setTimeout(resolve,2400));try{await route.abort();}catch{}});
-   await page.goto(url);await page.getByRole('button',{name:'最初の知識をひらく',exact:true}).waitFor({timeout:120000});await page.getByTestId('launch-intro').waitFor({state:'detached'});
-   const start=Date.now();await page.getByRole('button',{name:'最初の知識をひらく',exact:true}).click();await page.getByTestId('map-preview').waitFor();const elapsed=Date.now()-start;
+   await page.goto(url);await page.getByRole('button',{name:'最初のガチャをひく',exact:true}).waitFor({timeout:120000});await page.getByTestId('launch-intro').waitFor({state:'detached'});
+   const start=Date.now();await page.getByRole('button',{name:'最初のガチャをひく',exact:true}).click();await page.getByTestId('map-preview').waitFor();const elapsed=Date.now()-start;
    assert.ok(intercepted>0);assert.ok(elapsed<2100,'failed images never block the result');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('knowgacha.progress.v1')).openings.length),1);
    if(failure==='stall')assert.ok(elapsed>=650,'image deadline was exercised');await page.close();console.log('PASS mascot asset '+failure+' advances to the saved result in '+elapsed+'ms');
   }

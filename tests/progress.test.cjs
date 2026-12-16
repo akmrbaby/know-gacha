@@ -215,3 +215,10 @@ test('new users start with three, while existing v1/v2/v3 grants are not reduced
  }
  const legacy=restoreProgress(JSON.stringify({version:1,dayOffset:0,openings:[]}),now);assert.equal(legacy.initialBonus,9);
 });
+
+test('first connection survives a restart and midnight without regranting draws', () => {
+ const a = openForDate(emptyProgress(2,'2026-11-07'), '2026-11-07', () => 0);
+ const b = openForDate(restoreProgress(JSON.stringify(a)), '2026-11-08', () => 0);
+ assert.deepEqual(b.openings.map(o=>o.keywordId), ['photonics-electronics','ccd']);
+ assert.equal(allowance(b,'2026-11-08').total,2);
+});

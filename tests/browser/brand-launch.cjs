@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
     observer.observe(document,{childList:true,subtree:true});
    });
    await page.goto(url);
-   await page.getByRole('button',{name:'最初の知識をひらく',exact:true}).waitFor({timeout:120000});
+   await page.getByRole('button',{name:'最初のガチャをひく',exact:true}).waitFor({timeout:120000});
    await page.getByTestId('launch-intro').waitFor({state:'detached'});
    const timing=await page.evaluate(()=>window.launchTiming);
    assert.notEqual(timing.shown,null);assert.notEqual(timing.hidden,null);
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict');
   await broken.goto(url);await broken.getByRole('button',{name:'読み込みを再試行',exact:true}).waitFor({timeout:120000});
   await broken.getByTestId('launch-intro').waitFor({state:'detached'});
   await broken.evaluate(()=>localStorage.removeItem('knowgacha.progress.v1'));
-  await broken.getByRole('button',{name:'読み込みを再試行',exact:true}).click();await broken.getByRole('button',{name:'最初の知識をひらく',exact:true}).waitFor();
+  await broken.getByRole('button',{name:'読み込みを再試行',exact:true}).click();await broken.getByRole('button',{name:'最初のガチャをひく',exact:true}).waitFor();
   assert.equal(await broken.getByTestId('launch-intro').count(),0,'retry does not replay launch');
   console.log('PASS first launch, reduced motion, no replay on tab change, read error and retry');
   for(const failure of ['abort','stall']){
@@ -48,7 +48,7 @@ const assert=require('node:assert/strict');
     try{await route.abort();}catch{}
    });
    await page.goto(url,{waitUntil:'domcontentloaded'});
-   await page.getByRole('button',{name:'最初の知識をひらく',exact:true}).waitFor({timeout:120000});
+   await page.getByRole('button',{name:'最初のガチャをひく',exact:true}).waitFor({timeout:120000});
    await page.getByTestId('launch-intro').waitFor({state:'detached'});
    assert.ok(intercepted>0,'exercise the actual mascot asset request');
    const timing=await page.evaluate(()=>window.launchTiming),duration=timing.hidden-timing.shown;

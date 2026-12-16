@@ -120,3 +120,49 @@ test('demo transitions are independent of the persisted acquisition ledger', () 
   assert.equal(demoOrder.filter((id) => demoGraph.nodes[id].provenance === 'fixture').length, 470);
   for (const count of [0, 4, 501, 5.5, NaN]) assert.throws(() => demoView(count));
 });
+
+const { discoveries, drawPool } = load('src/knowledge/discoveries.ts');
+const { keywords } = load('src/data/keywords.ts');
+const { cards } = load('src/knowledge/cards.ts');
+const topicIds = keywords.map(word => word.id);
+
+test('all draws have distinct permanent card numbers and illustrations', () => {
+  assert.equal(cards.emergence.number, 18);
+  assert.equal(new Set(topicIds.map(id => cards[id].number)).size, topicIds.length);
+  assert.equal(new Set(topicIds.map(id => cards[id].path)).size, topicIds.length);
+});
+
+test('discoveries use visible concepts and preserve the direction of the original edges', () => {
+  const [photo] = discoveries(baseGraph, ['ethnography'], 'surrealism');
+  assert.equal(photo.other, 'ethnography');
+  assert.equal(photo.via, 'photography');
+  assert.deepEqual(photo.edges.map(e => e.id), ['surrealism-photography', 'ethnography-photography']);
+  assert.deepEqual(discoveries(baseGraph, ['ethnography'], 'ethnography'), []);
+  assert.deepEqual(discoveries(baseGraph, [], 'ethnography'), []);
+  assert.equal(discoveries(baseGraph, ['photography'], 'ethnography')[0].other, 'photography');
+  const direct = {id: 'reverse', sourceId:'ethnography', targetId:'surrealism'};
+  const graph = {...baseGraph, relations:[...baseGraph.relations,direct]};
+  assert.deepEqual(discoveries(graph,['ethnography','ethnography'],'surrealism'), [{other:'ethnography',edges:[direct]}]);
+  const hidden = {...baseGraph, nodes:{...baseGraph.nodes, photography:{kind:'knowledge'}}};
+  assert.deepEqual(discoveries(hidden, ['ethnography'], 'surrealism'), []);
+});
+
+test('all starting topics and every permitted second and third draw yield a linked pair', () => {
+  const pool = opened => drawPool(baseGraph, opened, topicIds.filter(id => !opened.includes(id)));
+  assert.deepEqual(pool([]), topicIds);
+  for (const a of topicIds) {
+    assert.ok(pool([a]).length);
+    for (const b of pool([a])) {
+      const pair = discoveries(baseGraph,[a],b).length;
+      const third = pool([a,b]);
+      assert.ok(third.length);
+      if (pair) assert.equal(third.length,topicIds.length - 2);
+      for (const c of third) {
+        assert.ok(pair || discoveries(baseGraph,[a,b],c).length, [a,b,c].join(','));
+      }
+    }
+  }
+  assert.equal(pool(topicIds.slice(0,3)).length, topicIds.length - 3);
+  const isolated = {...baseGraph,relations:[]};
+  assert.deepEqual(drawPool(isolated, [topicIds[0]], topicIds.slice(1,4)), topicIds.slice(1,4));
+});

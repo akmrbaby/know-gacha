@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { ReferenceLink } from '../../components/ReferenceLink';
 import { Capsule } from '../../components/Capsule';
 import { baseGraph } from '../../knowledge/base';
-import { Specimen } from '../../components/Specimen';
+import { KnowledgeCard } from '../../components/KnowledgeCard';
 import { NativeText } from '../../components/native-ui/NativeText';
 import { NavigationRow } from '../../components/native-ui/NavigationRow';
 import { conceptName, relations } from '../../data/graph';
@@ -45,7 +45,7 @@ function Article({id,opening}:{id:string;opening:boolean}) {
     <Stack.Screen options={{title:t(opening ? '今日の知識' : '言葉のノート'), ...(opening ? {headerLeft:()=> <Action title="Mapへ" secondary onPress={()=>router.navigate('/')} />} : {})}} />
     {animating ? <Page><View testID="discovery-opening" style={{alignItems:'center',paddingVertical:spacing.xl,gap:spacing.lg}}><Capsule opening onFinish={finish}/><NativeText>知識をひらいています</NativeText><Action title="演出をスキップ" secondary onPress={finish}/></View></Page> : <Page>
       <View testID="knowledge-article" style={{gap:spacing.lg}}>
-        <Specimen id={word.id} compact />
+        <KnowledgeCard node={baseGraph.nodes[word.id]} />
         <NativeText selectable>{word.summary}</NativeText>
         {word.sections.map(section => <View key={section.title} style={{ gap: spacing.sm }}><NativeText variant="label" accessibilityRole="header">{section.title}</NativeText><NativeText selectable>{section.body}</NativeText></View>)}
         <View>

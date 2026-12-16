@@ -1,3 +1,5 @@
+import { baseGraph } from '../knowledge/base';
+import { drawPool } from '../knowledge/discoveries';
 import { findKeyword, keywords } from '../data/keywords';
 // New installations: 2 welcome draws + the first daily draw = 3.
 export const INITIAL_BONUS = 2;
@@ -54,8 +56,9 @@ export function openForDate(progress: Progress, date: string, random = Math.rand
   if(balance.total<=0)return progress;
   const remaining=keywords.filter(word=>!progress.openings.some(item=>item.keywordId===word.id));
   if(!remaining.length)return progress;
-  const word=remaining[Math.floor(random()*remaining.length)];
-  return {...progress,openings:[...progress.openings,{keywordId:word.id,date:grantDate(progress,date),openedAt:now.toISOString(),grant:balance.daily?'daily':'welcome'}]};
+  const pool = drawPool(baseGraph, progress.openings.map(item => item.keywordId), remaining.map(word => word.id));
+  const keywordId = pool[Math.floor(random() * pool.length)];
+  return {...progress,openings:[...progress.openings,{keywordId,date:grantDate(progress,date),openedAt:now.toISOString(),grant:balance.daily?'daily':'welcome'}]};
 }
 
 export async function loadSavedProgress(storage:{getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<void>},now=new Date()){

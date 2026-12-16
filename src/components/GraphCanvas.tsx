@@ -10,6 +10,7 @@ import { lineInViewport, viewportNodes } from '../graph/viewport';
 import { knowledgeColors } from '../colors';
 import { visibleLabels, type LabelBox } from '../graph/labels';
 import { baseGraph } from '../knowledge/base';
+import type { Discovery } from '../knowledge/discoveries';
 import type { GraphRelation as Relation, KnowledgeGraph, Position } from '../knowledge/model';
 import { fitCamera, focusCamera, MAX_SCALE, MIN_SCALE, zoomAt, type Camera } from '../graph/camera';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -19,15 +20,16 @@ import { useLivingPositions } from '../hooks/useLivingPositions';
 import { frozenNodes } from '../graph/life';
 import { useThemeColors } from '../theme';
 
-export type CameraRequest = { id?: string; kind: 'focus' | 'fit' | 'in' | 'out'; token: number };
+export type CameraRequest = { path?: string[]; id?: string; kind: 'focus' | 'fit' | 'in' | 'out'; token: number };
 type Props = {
+  highlighted?: Discovery;
   ids: string[]; edges: Relation[]; width: number; height: number;
   selected: string; request: CameraRequest | null; newOwner?: string;
   initialCamera?: Camera; onCameraChange?: (camera: Camera) => void;
   onSelect: (id: string) => void; graph?: KnowledgeGraph; dynamic?: boolean; measurement?: LayoutMeasurement; active?: boolean;
 };
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-export function GraphCanvas({ ids, edges, width, height, selected, request, newOwner, onSelect, initialCamera, onCameraChange, graph = baseGraph, dynamic = false, measurement, active = true }: Props) {
+export function GraphCanvas({ highlighted, ids, edges, width, height, selected, request, newOwner, onSelect, initialCamera, onCameraChange, graph = baseGraph, dynamic = false, measurement, active = true }: Props) {
   const theme = useThemeColors();
   const reduced = useReducedMotion();
   const { positions: basePositions, drag, wake } = useGraphLayout(graph, { ids, edges }, dynamic, reduced !== false, measurement);
@@ -40,7 +42,8 @@ export function GraphCanvas({ ids, edges, width, height, selected, request, newO
   const labelSizes = useSharedValue<Record<string, { width: number; height: number }>>({});
   const peripheral = useZoomDetail(scale, 0.65, 0.5);
   const relations = useZoomDetail(scale, 1.1, 0.9);
-  const relatedIds = useMemo(() => Object.fromEntries(edges.flatMap(edge => edge.id === selected || edge.sourceId === selected || edge.targetId === selected ? [[edge.sourceId, true], [edge.targetId, true]] : [])), [edges, selected]);
+  const highlightIds = useMemo(() => highlighted?.edges.map(edge => edge.id) ?? [], [highlighted]);
+  const relatedIds = useMemo(() => Object.fromEntries(edges.flatMap(edge => highlightIds.includes(edge.id) || edge.id === selected || edge.sourceId === selected || edge.targetId === selected ? [[edge.sourceId, true], [edge.targetId, true]] : [])), [edges, selected, highlightIds]);
   const [rendered, setRendered] = useState<Record<string, number>>(() => viewportNodes(ids, graph.positions, initial, width, height, {}));
   const renderedIds = useSharedValue(Object.keys(rendered));
   const pinching = useSharedValue(false);
@@ -64,6 +67,14 @@ export function GraphCanvas({ ids, edges, width, height, selected, request, newO
   const visibility = useDerivedValue(() => {
     const boxes: (LabelBox & { priority: number })[] = [], points = positions.value, sizes = labelSizes.value;
     const z = scale.value, cx = x.value, cy = y.value;
+    // Reserve space for the orbs on small, focused maps before placing long labels.
+    if (selected && ids.length <= 30) {
+      for (const { id, main } of labelOrder) {
+        const radius = Math.min(36, (main ? 32 : 14) * z);
+        boxes.push({ id: 'orb-' + id, priority: -1, x: cx + points[id].x * z - radius,
+          y: cy + points[id].y * z - radius, width: radius * 2, height: radius * 2 });
+      }
+    }
     for (const { id, main, related, priority } of labelOrder) {
       if (selected && !related) continue;
       if (z < 0.35 && !related && ids.length > 30) continue;
@@ -116,6 +127,11 @@ export function GraphCanvas({ ids, edges, width, height, selected, request, newO
       previousSize.current = { width, height };
       previousRequest.current = request;
       if (!request || request.kind === 'fit') move(fitCamera(ids, width, height, currentGraph));
+      else if (request.kind === 'focus' && request.path) {
+        const available = height - Math.min(360, height * 0.59) - 48;
+        const camera = fitCamera(request.path, width, available, currentGraph);
+        move({ ...camera, y: camera.y + 42 });
+      }
       else if (request.kind === 'focus' && request.id) move(focusCamera(request.id, width, height, currentGraph));
       else if (request.kind === 'in' || request.kind === 'out') move(zoomAt({ x: x.value, y: y.value, scale: scale.value }, width / 2, height / 2, scale.value * (request.kind === 'in' ? 1.6 : 1 / 1.6)));
     });
@@ -221,7 +237,7 @@ export function GraphCanvas({ ids, edges, width, height, selected, request, newO
       <Svg pointerEvents="none" width={width} height={height} style={StyleSheet.absoluteFill}>
         <Defs><Pattern id="atlas-dots" width="26" height="26" patternUnits="userSpaceOnUse"><Circle cx="1" cy="1" r="1" fill={theme.dot} opacity="0.55" /></Pattern></Defs>
         <Rect width="100%" height="100%" fill="url(#atlas-dots)" />
-        {(['normal', 'connected', 'selected'] as const).map(kind => <Connections key={kind} kind={kind} edges={edges} graph={graph} positions={positions} cameraX={x} cameraY={y} scale={scale} selected={selected} width={width} height={height} />)}
+        {(['normal', 'connected', 'selected'] as const).map(kind => <Connections highlightIds={highlightIds} key={kind} kind={kind} edges={edges} graph={graph} positions={positions} cameraX={x} cameraY={y} scale={scale} selected={selected} width={width} height={height} />)}
       </Svg>
       <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         {renderedEdges.map((edge) => <EdgeLabel key={edge.id} edge={edge} positions={positions} cameraX={x} cameraY={y} scale={scale} visibility={visibility} labelSizes={labelSizes} />)}
@@ -230,13 +246,13 @@ export function GraphCanvas({ ids, edges, width, height, selected, request, newO
     </View>
   </GestureDetector>;
 }
-function Connections({ kind, edges, graph, positions, cameraX, cameraY, scale, selected, width, height }: { kind: 'normal' | 'connected' | 'selected'; edges: Relation[]; graph: KnowledgeGraph; positions: SharedValue<Record<string, Position>>; cameraX: SharedValue<number>; cameraY: SharedValue<number>; scale: SharedValue<number>; selected: string; width: number; height: number }) {
+function Connections({ highlightIds, kind, edges, graph, positions, cameraX, cameraY, scale, selected, width, height }: { highlightIds: string[]; kind: 'normal' | 'connected' | 'selected'; edges: Relation[]; graph: KnowledgeGraph; positions: SharedValue<Record<string, Position>>; cameraX: SharedValue<number>; cameraY: SharedValue<number>; scale: SharedValue<number>; selected: string; width: number; height: number }) {
   const theme = useThemeColors();
   const animated = useAnimatedProps(() => {
     let d = '';
     const points = positions.value, z = scale.value, cx = cameraX.value, cy = cameraY.value;
     for (const edge of edges) {
-      const category = edge.id === selected ? 'selected' : edge.sourceId === selected || edge.targetId === selected ? 'connected' : 'normal';
+      const category = highlightIds.includes(edge.id) || edge.id === selected ? 'selected' : edge.sourceId === selected || edge.targetId === selected ? 'connected' : 'normal';
       if (category !== kind) continue;
       const a = points[edge.sourceId], b = points[edge.targetId];
       const ax = cx + a.x * z, ay = cy + a.y * z, bx = cx + b.x * z, by = cy + b.y * z;
@@ -249,7 +265,7 @@ function Connections({ kind, edges, graph, positions, cameraX, cameraY, scale, s
   });
   const edge = edges.find(edge => edge.id === selected);
   const color = graph.nodes[selected]?.color ?? (edge && graph.nodes[edge.sourceId]?.color) ?? theme.edge;
-  return <AnimatedPath animatedProps={animated} stroke={kind === 'normal' ? theme.edge : color} fill="none" strokeLinecap="round" />;
+  return <AnimatedPath animatedProps={animated} stroke={kind === 'normal' ? theme.edge : kind === 'selected' && highlightIds.length ? theme.accent : color} fill="none" strokeLinecap="round" />;
 }
 function AtlasNode({ dimmed, connected, count, id, graph, positions, selected, visibility, labelSizes, cameraX, cameraY, scale, appear, reduced, onSelect }: LabelState & { cameraX: SharedValue<number>; cameraY: SharedValue<number>; positions: SharedValue<Record<string, Position>>; graph: KnowledgeGraph; dimmed: boolean; connected: boolean; count: number; id: string; selected: boolean; scale: SharedValue<number>; appear: boolean; reduced: boolean; onSelect: (id: string) => void }) {
   const theme = useThemeColors();
