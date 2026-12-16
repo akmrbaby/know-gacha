@@ -19,7 +19,9 @@ for (const concept of relatedConcepts) {
     evidence: [{ title: concept.name, url: concept.sourceUrl }], provenance: 'sourced', color: look.color, mark: '·' };
 }
 for (const node of Object.values(nodes)) {
-  const evidence = [...node.evidence, ...relations.filter(edge => edge.sourceId === node.id || edge.targetId === node.id).flatMap(edge => edge.evidence ?? [])];
+  const evidence = [...node.evidence, ...relations.filter(edge =>
+    (edge.sourceId === node.id || edge.targetId === node.id) &&
+    (nodes[edge.sourceId].kind === 'concept' || nodes[edge.targetId].kind === 'concept')).flatMap(edge => edge.evidence ?? [])];
   node.evidence = [...new Map(evidence.map((item) => [item.url, item])).values()];
 }
 export const baseGraph: KnowledgeGraph = {

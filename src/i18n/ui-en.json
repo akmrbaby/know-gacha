@@ -227,5 +227,15 @@
   "メールでのお問い合わせ": "Contact by email",
   "メールで問い合わせる": "Email us",
   "メールアプリを開けませんでした。表示されたメールアドレスへ直接ご連絡ください。": "Could not open your email app. Contact us directly at the email address shown.",
-  "メールアプリで本文を入力し、内容をご確認のうえ送信してください。アプリから自動送信はしません。": "Write your message in your email app and review it before sending. The app does not send email automatically."
+  "メールアプリで本文を入力し、内容をご確認のうえ送信してください。アプリから自動送信はしません。": "Write your message in your email app and review it before sending. The app does not send email automatically.",
+  "履歴": "History",
+  "図鑑": "Collection",
+  "お気に入り": "Favorites",
+  "全分野": "All fields",
+  "絞り込みを解除": "Clear filters",
+  "記事からお気に入りに追加できます。": "Add favorites from an article.",
+  "お気に入りから外す": "Remove from favorites",
+  "お気に入りに追加": "Add to favorites",
+  "図鑑を開く": "Open collection",
+  "もう一度読む": "Read again"
 }

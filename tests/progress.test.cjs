@@ -133,9 +133,9 @@ test('Gacha remaining count agrees with saved grants and exhausted content',()=>
  assert.equal(availability(state,'2026-11-09').today.keywordId,state.openings.at(-1).keywordId);
 });
 
-test('curated pool contains 30 substantial articles; retired IDs remain readable',()=>{
- assert.equal(keywords.length,30);
- assert.equal(new Set(allKeywords.map(word=>word.id)).size,34);
+test('curated pool retains at least 30 substantial articles; retired IDs remain readable',()=>{
+ assert.ok(keywords.length >= 30);
+ assert.equal(new Set(allKeywords.map(word=>word.id)).size,allKeywords.length);
  assert.deepEqual(legacyKeywords.map(word=>word.id).sort(),['collage','optical-fiber','photography','user-research']);
  for(const word of keywords){
   assert.equal(word.sections.length,3,word.id);
@@ -144,7 +144,7 @@ test('curated pool contains 30 substantial articles; retired IDs remain readable
   for(const ref of baseGraph.nodes[word.id].evidence)assert.equal(new URL(ref.url).protocol,'https:');
  }
 });
-test('old complete ten-topic ledger survives and 24 new topics remain drawable',()=>{
+test('old complete ten-topic ledger survives and all remaining topics can be drawn',()=>{
  assert.deepEqual(visibleGraph(['light']),{ids:[],edges:[]},'ordinary peripheral concepts do not unlock acquisitions');
  const oldIds=['photonics-electronics','ethnography','surrealism','optical-fiber','ccd','photography','dada','collage','user-research','user-centered-design'];
  const old={...emptyProgress(9,'2026-11-01'),openings:oldIds.map((keywordId,i)=>({keywordId,date:'2026-11-01',openedAt:`2026-11-01T12:00:${String(i).padStart(2,'0')}Z`,grant:i?'welcome':'daily'}))};
@@ -153,16 +153,16 @@ test('old complete ten-topic ledger survives and 24 new topics remain drawable',
  assert.equal(availability(state,'2026-11-01').remaining,0);
  assert.equal(availability(state,'2026-11-02').remaining,1);
  assert.equal(availability(state,'2026-11-02').exhausted,false);
- for(let i=0;i<24;i++){
+ for(let i=0;i<allKeywords.length-oldIds.length;i++){
   const date=localDate(new Date(2026,10,2),i);
   state=restoreProgress(JSON.stringify(openForDate(state,date,()=>0)));
   assert.ok(!legacyKeywords.some(word=>word.id===state.openings.at(-1).keywordId));
  }
- assert.equal(state.openings.length,34);
- assert.equal(new Set(state.openings.map(item=>item.keywordId)).size,34);
- assert.equal(availability(state,'2027-01-01').exhausted,true);
- assert.equal(availability(state,'2027-01-01').remaining,0);
- assert.equal(openForDate(state,'2027-01-01'),state,'exhaustion never consumes another daily grant');
+ assert.equal(state.openings.length,allKeywords.length);
+ assert.equal(new Set(state.openings.map(item=>item.keywordId)).size,allKeywords.length);
+ assert.equal(availability(state,'2028-01-01').exhausted,true);
+ assert.equal(availability(state,'2028-01-01').remaining,0);
+ assert.equal(openForDate(state,'2028-01-01'),state,'exhaustion never consumes another daily grant');
  assert.deepEqual(state.openings.slice(0,10),old.openings);
  const view=visibleGraph(oldIds);
  for(const id of oldIds)assert.ok(view.ids.includes(id),'old acquisition remains on the Map: '+id);
@@ -221,4 +221,18 @@ test('first connection survives a restart and midnight without regranting draws'
  const b = openForDate(restoreProgress(JSON.stringify(a)), '2026-11-08', () => 0);
  assert.deepEqual(b.openings.map(o=>o.keywordId), ['photonics-electronics','ccd']);
  assert.equal(allowance(b,'2026-11-08').total,2);
+});
+
+test('favorites survive restore, are limited to acquired IDs and leave grants untouched', () => {
+  const { toggleSaved } = load('src/state/progress.ts');
+  const day = '2026-11-07';
+  const first = openForDate(emptyProgress(2, day), day, () => 0);
+  const id = first.openings[0].keywordId;
+  assert.equal(toggleSaved(first, 'surrealism'), first);
+  const saved = toggleSaved(first, id);
+  assert.deepEqual(restoreProgress(JSON.stringify(saved)), saved);
+  assert.deepEqual(allowance(saved, day), allowance(first, day));
+  assert.deepEqual(restoreProgress(JSON.stringify({...saved, favorites:[id,id,'surrealism',null]})).favorites, [id]);
+  assert.deepEqual(restoreProgress(JSON.stringify({...saved, favorites:'bad'})),first);
+  assert.deepEqual(restoreProgress(JSON.stringify(toggleSaved(saved,id))),first);
 });

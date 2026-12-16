@@ -117,7 +117,7 @@ test('demo transitions are independent of the persisted acquisition ledger', () 
   assert.equal(JSON.stringify(state), saved);
   assert.deepEqual(restoreProgress(saved), state);
   assert.equal(demoOrder.slice(0, 10).filter((id) => demoGraph.nodes[id].provenance === 'sourced').length, 10);
-  assert.equal(demoOrder.filter((id) => demoGraph.nodes[id].provenance === 'fixture').length, 470);
+  assert.equal(demoOrder.filter((id) => demoGraph.nodes[id].provenance === 'fixture').length, 500 - keywords.length);
   for (const count of [0, 4, 501, 5.5, NaN]) assert.throws(() => demoView(count));
 });
 
@@ -165,4 +165,39 @@ test('all starting topics and every permitted second and third draw yield a link
   assert.equal(pool(topicIds.slice(0,3)).length, topicIds.length - 3);
   const isolated = {...baseGraph,relations:[]};
   assert.deepEqual(drawPool(isolated, [topicIds[0]], topicIds.slice(1,4)), topicIds.slice(1,4));
+});
+
+test('cross-field links are visible only with both endpoints and reduce the initial 30 to seven groups', () => {
+  const ids = topicIds.filter(id => cards[id].number <= 30);
+  for (const [a,b] of [['user-centered-design','affordance'],['performativity','social-construction'],['bricolage','dada']]) {
+    const [link] = discoveries(baseGraph, [a], b);
+    assert.equal(link.other, a);
+    assert.equal(link.edges[0].evidence.length, 2);
+    assert.ok(!graphForAcquired(baseGraph, [a]).ids.includes(b));
+    assert.ok(!graphForAcquired(baseGraph, [b]).ids.includes(a));
+  }
+  const view = graphForAcquired(baseGraph, ids);
+  const groups = view.ids.map(id => new Set([id]));
+  for (const edge of view.edges) {
+    const a = groups.find(set=>set.has(edge.sourceId)), b = groups.find(set=>set.has(edge.targetId));
+    if (a === b) continue;
+    for (const id of b) a.add(id);
+    groups.splice(groups.indexOf(b), 1);
+  }
+  assert.equal(groups.length,7);
+});
+
+test('collection excludes retired IDs, counts each pair once and suggests only earlier draws', () => {
+  const {collection, revisit, milestone} = load('src/knowledge/collection.ts');
+  const ids = ['ethnography','photography','surrealism','ccd'];
+  const items = ids.map((keywordId,i)=>({keywordId,date:'2026-11-0'+(i+1)}));
+  const book = collection(ids);
+  assert.equal(book.topics.length,3);
+  assert.equal(book.pairs,3);
+  assert.equal(book.categories.reduce((n,c)=>n+c.count,0),3);
+  assert.equal(revisit(items,'2026-11-01',0),undefined);
+  assert.equal(revisit(items,'2026-11-02',0),'ethnography');
+  assert.equal(revisit(items,'2026-11-02',1),undefined);
+  assert.notEqual(revisit(items,'2026-11-04',0),'ccd');
+  assert.deepEqual([4,5,9,10,topicIds.length].map(milestone),[false,true,false,true,true]);
 });

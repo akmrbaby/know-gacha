@@ -19,6 +19,7 @@ import { Action } from '../../components/ui';
 import { findKeyword } from '../../data/keywords';
 import { conceptName } from '../../data/graph';
 import { baseGraph } from '../../knowledge/base';
+import { milestone, revisit } from '../../knowledge/collection';
 import { discoveries, type Discovery } from '../../knowledge/discoveries';
 import { graphForAcquired } from '../../knowledge/model';
 import { useProgress } from '../../state/ProgressProvider';
@@ -35,10 +36,12 @@ export default function GraphScreen() {
   const graph = graphForAcquired(baseGraph, acquiredIds);
   const [size, setSize] = useState({ width: 390, height: 700 });
   const viewport = useMapViewport(size.width, size.height);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [selected, setSelected] = useState('');
   const drawing = useRef(false);
   const selectionBlocked=useRef(false);
   const [reveal,setReveal]=useState<string|null>(null);
+  const [celebrate, setCelebrate] = useState(0);
   const [links, setLinks] = useState<Discovery[]>([]);
   const [highlight, setHighlight] = useState(false);
   useEffect(() => {
@@ -49,6 +52,10 @@ export default function GraphScreen() {
   const [settling,setSettling]=useState(false);
   useEffect(()=>{if(!settling)return;const timer=setTimeout(()=>{selectionBlocked.current=false;setSettling(false);},350);return()=>clearTimeout(timer);},[settling]);
   const { today, remaining, exhausted } = availability(progress, date);
+  const past = revisit(progress.openings, date, remaining);
+  const showCollection = () => router.push({ pathname: '/history', params: { view: 'collection' } });
+  const [active, setActive] = useState(false);
+  useFocusEffect(useCallback(() => { setActive(true); return () => { setActive(false); setPanelOpen(false); setLinks([]); setCelebrate(0); }; }, [setPanelOpen, setLinks, setCelebrate]));
   async function draw() {
     if (drawing.current || !ready || !remaining) return;
     drawing.current = true;
@@ -57,9 +64,6 @@ export default function GraphScreen() {
     try { const id = await open(); if (id) { opened=true;setPanelOpen(false); setSelected(''); setReveal(id); } }
     finally { drawing.current = false; if(!opened)selectionBlocked.current=false; }
   }
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [active, setActive] = useState(false);
-  useFocusEffect(useCallback(() => { setActive(true); return () => { setActive(false); setPanelOpen(false); setLinks([]); }; }, [setPanelOpen]));
   const [request, setRequest] = useState<CameraRequest | null>(null);
   const consumed = useRef('');
   const insets = useSafeAreaInsets();
@@ -68,6 +72,7 @@ export default function GraphScreen() {
   const requested = typeof focus === 'string' ? focus : '';
   const requestKey = `${requested}:${requestedReveal ?? ''}:${fresh ?? ''}`;
   function choose(id: string, userInitiated = true) {
+    setCelebrate(0);
     setLinks([]);
     setSelected(id);
     setPanelOpen(false);
@@ -84,6 +89,8 @@ export default function GraphScreen() {
     router.setParams({ reveal: '' });
     choose(reveal);
     setLinks(found);
+    const count = acquiredIds.filter(id => baseGraph.nodes[id]?.kind === 'knowledge').length;
+    setCelebrate(!found.length && milestone(count) ? count : 0);
     setHighlight(!!first);
     const path = first ? [reveal, first.via, first.other].filter((id): id is string => !!id) : acquiredIds.length === 1 ? graph.ids : undefined;
     setRequest(previous => ({ id: reveal, kind: 'focus', token: (previous?.token ?? 0) + 1, path }));
@@ -108,7 +115,7 @@ export default function GraphScreen() {
     {ready && viewport.ready && graph.ids.length > 0 && <GraphCanvas highlighted={highlight ? links[0] : undefined} dynamic active={active && !panelOpen && !reveal} initialCamera={viewport.initial} onCameraChange={viewport.save} ids={graph.ids} edges={graph.edges} width={size.width} height={size.height} selected={validSelected} request={request} newOwner={newOwner} onSelect={id=>{if(!selectionBlocked.current)choose(id);}} />}
     <View pointerEvents="box-none" style={[map.top, { top: insets.top + spacing.sm }]}>
       <NativeToolbar style={map.titlebar}>
-        <View pointerEvents="none" style={map.title}><NativeText variant="title" accessibilityRole="header">Map</NativeText><NativeText variant="caption">{progress.openings.length}語の知識</NativeText></View>
+        <Pressable disabled={!acquiredIds.length} accessibilityRole="button" accessibilityLabel={t('図鑑を開く')} onPress={showCollection} style={map.title}><NativeText variant="title" accessibilityRole="header">Map</NativeText><NativeText variant="caption">{progress.openings.length}語の知識</NativeText></Pressable>
         {graph.ids.length > 0 && <Action title="知識一覧" secondary onPress={() => router.push('/history')} />}
         <SettingsAction />
       </NativeToolbar>
@@ -124,6 +131,11 @@ export default function GraphScreen() {
     </ScrollView>}
     {ready && !panelOpen && !reveal && !validSelected && graph.ids.length > 0 && <View pointerEvents="box-none" style={[map.bottom,{bottom:Math.max(insets.bottom,spacing.md)}]}>
       <View style={map.daily}>
+        {past && <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/word/[id]', params: { id: past } })}
+          style={[map.dailyMain, { backgroundColor: colors.surface, flexDirection: 'column', alignItems: 'flex-start', gap: 2 }]}>
+          <NativeText variant="caption">もう一度読む</NativeText>
+          <NativeText variant="label">{conceptName(past)}</NativeText>
+        </Pressable>}
         {(today || latest) && <Pressable accessibilityRole="button" accessibilityLabel={t(today ? '今日の知識を読む' : '最近の知識を読む')} onPress={()=>{const item=today??latest;if(item){choose(item.keywordId);setRequest({id:item.keywordId,kind:'focus',token:Date.now()});}}} style={[map.dailyMain,{backgroundColor:colors.surface}]}>
           <View style={{flexShrink:1,gap:2}}><NativeText variant="caption">{today?'今日の知識':'最近の知識'}</NativeText><NativeText variant="label">{conceptName((today??latest)!.keywordId)}</NativeText></View>
         </Pressable>}
@@ -134,7 +146,7 @@ export default function GraphScreen() {
       </NativeToolbar>
     </View>}
     {error && ready && graph.ids.length > 0 && <View style={[map.error,{backgroundColor:colors.surface}]}><NativeText accessibilityRole="alert">{error}</NativeText></View>}
-    {active && !!validSelected && !panelOpen && !reveal && <MapPreview key={validSelected} links={links} acquired={acquiredIds.includes(validSelected)} selected={validSelected} edges={graph.edges} height={size.height} onSelect={choose} onClose={() => choose('')} onExpand={() => { if (findKeyword(validSelected) && acquiredIds.includes(validSelected)) router.push({pathname:'/word/[id]',params:{id:validSelected}}); else setPanelOpen(true); }} onCenter={() => setRequest({id:validSelected,kind:'focus',token:Date.now()})} />}
+    {active && !!validSelected && !panelOpen && !reveal && <MapPreview celebrate={celebrate} key={validSelected} links={links} acquired={acquiredIds.includes(validSelected)} selected={validSelected} edges={graph.edges} height={size.height} onSelect={choose} onClose={() => choose('')} onExpand={() => { if (findKeyword(validSelected) && acquiredIds.includes(validSelected)) router.push({pathname:'/word/[id]',params:{id:validSelected}}); else setPanelOpen(true); }} onCenter={() => setRequest({id:validSelected,kind:'focus',token:Date.now()})} />}
     {active && <AppSheet isPresented={panelOpen || !!reveal} title={reveal ? '今日の知識をひらく' : sheetTitle} closeLabel={reveal ? 'Mapで見る' : '詳細を閉じる'} onClose={() => {if(reveal)finishReveal();else setPanelOpen(false);}} testID={reveal ? 'map-reveal' : 'map-sheet'} contentKey={reveal ?? validSelected}>
       {reveal ? <View style={{padding:spacing.md,gap:spacing.md}}><Capsule key={reveal} opening onFinish={finishReveal}/><Action title="演出をスキップ" secondary onPress={finishReveal}/></View> : !!validSelected && <MapSheet embedded edges={graph.edges} acquiredIds={acquiredIds} selected={validSelected} height={size.height} onSelect={choose} onClose={() => setPanelOpen(false)} />}
     </AppSheet>}

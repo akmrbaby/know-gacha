@@ -15,8 +15,8 @@ import { NativeIconAction } from './native-ui/NativeIconAction';
 import { AppIcon } from './native-ui/AppIcon';
 import { NavigationRow } from './native-ui/NavigationRow';
 
-export function MapPreview({ acquired, links, selected, edges, height, onSelect, onClose, onExpand, onCenter }: {
-  acquired: boolean; links: Discovery[];
+export function MapPreview({ celebrate, acquired, links, selected, edges, height, onSelect, onClose, onExpand, onCenter }: {
+  celebrate: number; acquired: boolean; links: Discovery[];
   selected: string; edges: GraphRelation[]; height: number; onSelect: (id: string) => void; onClose: () => void; onExpand: () => void; onCenter: () => void;
 }) {
   const colors = useThemeColors();
@@ -38,7 +38,7 @@ export function MapPreview({ acquired, links, selected, edges, height, onSelect,
       <View testID="map-preview-handle" style={styles.handleArea}>
         <View style={[styles.handle, { backgroundColor: colors.separator }]} />
         <View style={styles.header}>
-          {acquired ? <NativeText variant="caption" style={{ flex: 1 }}>{links.length ? '新しいつながり' : '知識カード'}</NativeText> : <NativeText variant="label" accessibilityRole="header" numberOfLines={2} style={{flex:1}}>{title}</NativeText>}
+          {acquired ? <NativeText variant="caption" style={{ flex: 1 }}>{links.length ? '新しいつながり' : celebrate ? `図鑑に${celebrate}語集まりました` : '知識カード'}</NativeText> : <NativeText variant="label" accessibilityRole="header" numberOfLines={2} style={{flex:1}}>{title}</NativeText>}
           <NativeIconAction label="選択を解除" onPress={onClose}><AppIcon name="close" /></NativeIconAction>
         </View>
       </View>

@@ -454,7 +454,6 @@ An available action and a cue making it noticeable can differ. Affordance is bro
 ### 参考資料（アプリに掲載する参照先）
 
 - [OECS: Affordances](https://oecs.mit.edu/pub/984ungzu)
-- [University of Minnesota Press: Surface Encounters](https://manifold.umn.edu/read/a1d6deae-b96b-4bb9-8217-f41acf52f21c/section/17356e75-9cb7-4204-ab18-0710db5385b3)
 
 <a id="topic-umwelt"></a>
 
@@ -573,7 +572,6 @@ This is a family of models, not a completed theory of everything the brain does.
 
 - [Sprevak & Smith: Introduction to Predictive Processing](https://doi.org/10.1111/tops.12704)
 - [知覚と行為](https://oecs.mit.edu/pub/984ungzu)
-- [Stanford Encyclopedia: Embodied Cognition](https://plato.stanford.edu/entries/embodied-cognition/)
 
 <a id="topic-embodied-cognition"></a>
 
@@ -632,7 +630,7 @@ It does not imply that movement always improves thinking. Claims need a specifie
 ### 参考資料（アプリに掲載する参照先）
 
 - [Stanford Encyclopedia: Embodied Cognition](https://plato.stanford.edu/entries/embodied-cognition/)
-- [OECS: Affordances](https://oecs.mit.edu/pub/984ungzu)
+- [知覚と行為](https://oecs.mit.edu/pub/984ungzu)
 
 <a id="topic-cognitive-dissonance"></a>
 
@@ -1103,7 +1101,6 @@ Emergence is not a substitute for explanation. Practical unpredictability and st
 ### 参考資料（アプリに掲載する参照先）
 
 - [Stanford Encyclopedia: Emergent Properties](https://plato.stanford.edu/entries/properties-emergent/)
-- [Stanford: Introduction to Statistical Mechanics](https://web.stanford.edu/~peastman/statmech/phasetransitions.html)
 
 <a id="topic-path-dependence"></a>
 
@@ -1222,7 +1219,6 @@ Internal management has costs too. Organizational boundaries also depend on unce
 
 - [Nobel Prize: Ronald Coase](https://www.nobelprize.org/prizes/economic-sciences/1991/coase/facts/)
 - [制度と規範](https://plato.stanford.edu/entries/social-construction-naturalistic/)
-- [EH.net Encyclopedia: Path Dependence](https://eh.net/encyclopedia/path-dependence/)
 
 <a id="topic-gift-exchange"></a>
 
@@ -1456,7 +1452,7 @@ This is not a single-cause explanation of nation formation. Institutions, coloni
 ### 参考資料（アプリに掲載する参照先）
 
 - [Verso: Benedict Anderson, Imagined Communities](https://www.versobooks.com/products/1126-imagined-communities)
-- [Stanford Encyclopedia: Social Construction](https://plato.stanford.edu/entries/social-construction-naturalistic/)
+- [制度と規範](https://plato.stanford.edu/entries/social-construction-naturalistic/)
 
 <a id="topic-indexicality"></a>
 
@@ -1807,4 +1803,4 @@ Rhizome is not a mathematical measure of networks, nor a guarantee that every de
 ### 参考資料（アプリに掲載する参照先）
 
 - [Routledge Encyclopedia: Gilles Deleuze](https://www.rep.routledge.com/articles/biographical/deleuze-gilles-1925-95/v-1)
-- [Yale: Bricolage and Cultural Software](https://jackbalkin.yale.edu/2-bricolage-and-construction-cultural-software-0)
+- [素材と文脈](https://jackbalkin.yale.edu/2-bricolage-and-construction-cultural-software-0)

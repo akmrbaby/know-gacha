@@ -21,7 +21,7 @@ export default function Word() {
 }
 function Article({id,opening}:{id:string;opening:boolean}) {
   const {t}=useI18n();
-  const { progress, date, ready, busy, error, retry, open } = useProgress();
+  const { progress, date, ready, busy, error, retry, open, toggleFavorite } = useProgress();
   const [animating,setAnimating]=useState(opening);
   const [canDraw,setCanDraw]=useState(false);
   const lock=useRef(false);
@@ -39,6 +39,7 @@ function Article({id,opening}:{id:string;opening:boolean}) {
     try {const next=await open();if(next)router.navigate({pathname:'/',params:{focus:'',reveal:next,fresh:String(Date.now())}});}
     finally{lock.current=false;}
   }
+  const saved = progress.favorites?.includes(id) ?? false;
   if (!ready) return <Page><NativeText>{error ?? '知識を読み込んでいます…'}</NativeText>{error && <Action title="読み込みを再試行" onPress={retry} />}</Page>;
   if (!word || !progress.openings.some(item => item.keywordId === id)) return <Page><NativeText>まだ開封されていない言葉です。</NativeText><Action title="ホームへ" onPress={() => router.replace('/')} /></Page>;
   return <>
@@ -46,11 +47,12 @@ function Article({id,opening}:{id:string;opening:boolean}) {
     {animating ? <Page><View testID="discovery-opening" style={{alignItems:'center',paddingVertical:spacing.xl,gap:spacing.lg}}><Capsule opening onFinish={finish}/><NativeText>知識をひらいています</NativeText><Action title="演出をスキップ" secondary onPress={finish}/></View></Page> : <Page>
       <View testID="knowledge-article" style={{gap:spacing.lg}}>
         <KnowledgeCard node={baseGraph.nodes[word.id]} />
+        <Action secondary disabled={busy} title={saved ? 'お気に入りから外す' : 'お気に入りに追加'} onPress={() => { void toggleFavorite(id); }} />
         <NativeText selectable>{word.summary}</NativeText>
         {word.sections.map(section => <View key={section.title} style={{ gap: spacing.sm }}><NativeText variant="label" accessibilityRole="header">{section.title}</NativeText><NativeText selectable>{section.body}</NativeText></View>)}
         <View>
           <NativeText variant="label" accessibilityRole="header">この言葉のつながり</NativeText>
-          {relations.filter(edge => edge.ownerId === word.id).filter(edge=>{
+          {relations.filter(edge => edge.sourceId === word.id || edge.targetId === word.id).filter(edge=>{
             const other=edge.sourceId===id?edge.targetId:edge.sourceId;
             return baseGraph.nodes[other]?.kind==='concept' || progress.openings.some(item=>item.keywordId===other);
           }).map(edge => <NavigationRow key={edge.id} title={conceptName(edge.sourceId === word.id ? edge.targetId : edge.sourceId)} description={edge.label} onPress={() => router.navigate({ pathname: '/', params: { reveal:'', focus: edge.id, fresh: String(Date.now()) } })} />)}

@@ -9,6 +9,7 @@ function loader(mocks={}){
 const load=loader(),{badgeCounts,restoreBadge,syncBadge,BADGE_ID}=load('src/notifications/badges.ts');
 const {emptyProgress,openForDate}=load('src/state/progress.ts');
 const {keywords}=load('src/data/keywords.ts');
+const projectedDays = Math.min(keywords.length - 10, 30);
 const today='2026-11-11',tomorrow='2026-11-12';
 const {planBadges}=load('src/notifications/badges.ts');
 const now=new Date(2026,10,11,12);
@@ -25,10 +26,10 @@ test('badge counts include saved daily grants, increase while absent, and cap at
  assert.deepEqual(badgeCounts(progress,today),{current:0,next:1});
  assert.deepEqual(badgeCounts(progress,'2026-11-14'),{current:3,next:4});
  const plan=planBadges(progress,today,now);
- assert.deepEqual(plan.slice(0,3).map(item=>item.count),[1,2,3]);assert.equal(plan.length,20);assert.equal(plan.at(-1).count,20);
+ assert.deepEqual(plan.slice(0,3).map(item=>item.count),[1,2,3]);assert.equal(plan.length,projectedDays);assert.equal(plan.at(-1).count,projectedDays);
  assert.ok(plan.every(item=>new Date(item.at).getHours()===0));
  assert.deepEqual(badgeCounts(emptyProgress(2,today),today),{current:3,next:4});
- const exhausted={...emptyProgress(50,today),openings:keywords.map(word=>({keywordId:word.id,date:today,openedAt:today,grant:'welcome'}))};
+ const exhausted={...emptyProgress(keywords.length,today),openings:keywords.map(word=>({keywordId:word.id,date:today,openedAt:today,grant:'welcome'}))};
  assert.deepEqual(badgeCounts(exhausted,today),{current:0,next:0});assert.deepEqual(planBadges(exhausted,today,now),[]);
  exhausted.openings.pop();assert.equal(badgeCounts(exhausted,today).current,1);
 });
@@ -37,7 +38,7 @@ function port(status='granted'){
 }
 test('sync leaves failed-load progress alone and clears opt-out/revocation without requiring progress',async()=>{
  const p=port();await syncBadge(p,true,null,today,now);assert.deepEqual(p.calls,[]);
- await syncBadge(p,true,fresh(),today,now);assert.equal(p.calls[0][1].length,20);assert.deepEqual(p.calls[1],['count',10]);
+ await syncBadge(p,true,fresh(),today,now);assert.equal(p.calls[0][1].length,projectedDays);assert.deepEqual(p.calls[1],['count',10]);
  p.calls.length=0;await syncBadge(p,false,null,today,now);assert.deepEqual(p.calls,[['rollover',[]],['count',0]]);
  const denied=port('denied');await syncBadge(denied,true,null,today,now);assert.deepEqual(denied.calls,[['rollover',[]],['count',0]]);
 });
@@ -98,5 +99,26 @@ test('old 60-day reminders plus repeating badge migrate without exceeding the 64
  m.pending.push({identifier:BADGE_ID,content:{data:{signature:'1:10'}}});
  await m.device.badges.rollover(planBadges(fresh(),today,now));
  assert.ok(m.pending.length<=61);assert.equal(m.pending.filter(item=>item.identifier.startsWith('knowgacha.daily.v1:')).length,30);
- assert.equal(m.pending.filter(item=>item.identifier.startsWith(`${BADGE_ID}:`)).length,20);
+ assert.equal(m.pending.filter(item=>item.identifier.startsWith(`${BADGE_ID}:`)).length,projectedDays);
+});
+
+test('an exhausted ledger can receive a new topic without changing its previous draws', () => {
+ const {keywords} = load('src/data/keywords.ts');
+ const {availability} = load('src/graph/availability.ts');
+ const {hasUnreadTopics} = load('src/notifications/reminders.ts');
+ const all = {...emptyProgress(keywords.length,today),openings:keywords.map(word=>({
+   keywordId:word.id,date:today,openedAt:today,grant:'welcome'
+ }))};
+ assert.equal(availability(all,today).exhausted,true);
+ assert.equal(hasUnreadTopics(all),false);
+ assert.equal(badgeCounts(all,today).current,0);
+ keywords.push({...keywords[0],id:'test-new-topic'});
+ try {
+   assert.equal(availability(all,today).remaining,1);
+   assert.equal(hasUnreadTopics(all),true);
+   assert.equal(badgeCounts(all,today).current,1);
+   const next=openForDate(all,today);
+   assert.equal(next.openings.at(-1).keywordId,'test-new-topic');
+   assert.deepEqual(next.openings.slice(0,-1),all.openings);
+ } finally {keywords.pop();}
 });

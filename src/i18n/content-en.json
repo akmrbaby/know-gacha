@@ -887,6 +887,18 @@
     "bricolage--rhizome": {
       "label": "Comparing recombination and connections",
       "explanation": "Recombination and noncentral connections can be compared; this edge claims neither synonymy nor direct influence."
+    },
+    "user-centered-design--affordance": {
+      "label": "What can the user do?",
+      "explanation": "Whether a person can push a heavy door open depends on both the door and their strength. Trying a design with its intended users can reveal this difference."
+    },
+    "performativity--social-construction": {
+      "label": "Words and shared rules",
+      "explanation": "A declaration that a meeting is closed can take effect because there is an agreement about who has the authority to make it. We can examine both what the words do and the social rules that give them force."
+    },
+    "bricolage--dada": {
+      "label": "Reusing materials at hand",
+      "explanation": "Consider a Dada collage made from newspaper clippings through the lens of bricolage, making something new with materials at hand. The comparison concerns the way the work is made."
     }
   }
 }

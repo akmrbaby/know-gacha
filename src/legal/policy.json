@@ -18,7 +18,7 @@
         "id": "local-data",
         "title": "1. 端末に保存する情報",
         "paragraphs": [
-          "開封した知識と日時、日次権利の開始日・残高計算に必要な記録、初回特典、言語、通知・バッジ設定、Mapの表示位置を端末内に保存します。これらは開封回数の管理、読み返し、表示や通知の設定に使用します。検証用のビルドでは、開発用の日付設定も保存する場合があります。",
+          "開封した知識と日時、お気に入り、日次権利の開始日・残高計算に必要な記録、初回特典、言語、通知・バッジ設定、Mapの表示位置を端末内に保存します。これらは開封回数の管理、読み返し、表示や通知の設定に使用します。検証用のビルドでは、開発用の日付設定も保存する場合があります。",
           "本アプリにはアカウント登録や、開封履歴を運営者のサーバーへ同期する機能はありません。端末の保存領域がOSのバックアップに含まれる場合があり、その取扱いは利用するOS・バックアップサービスの設定に従います。"
         ]
       },
@@ -123,7 +123,7 @@
         "id": "local-data",
         "title": "1. Information stored on your device",
         "paragraphs": [
-          "The app stores discovered topics and dates, records needed to calculate daily draw credits and their start date, welcome draws, language, reminder and badge settings, and your Map position on your device. These records support draw balances, revisiting discoveries, display preferences and notifications. Evaluation builds may also store a development date setting.",
+          "The app stores discovered topics and dates, favorites, records needed to calculate daily draw credits and their start date, welcome draws, language, reminder and badge settings, and your Map position on your device. These records support draw balances, revisiting discoveries, display preferences and notifications. Evaluation builds may also store a development date setting.",
           "The app has no user accounts or feature that synchronizes your discovery history to a server operated by the developer. Device storage may be included in operating-system backups, subject to your OS and backup-service settings."
         ]
       },
