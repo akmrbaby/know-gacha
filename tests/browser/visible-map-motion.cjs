@@ -10,7 +10,7 @@ const ids=load('src/data/keywords.ts').keywords.map(word=>word.id);
   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(ids=>{
    Math.random=()=>0.37;
-   localStorage.setItem('knowgacha.progress.v1',JSON.stringify({version:2,initialBonus:29,dayOffset:0,openings:ids.map((keywordId,i)=>({keywordId,date:'2026-11-09',openedAt:`2026-11-09T12:00:${String(i).padStart(2,'0')}Z`,grant:i?'welcome':'daily'}))}));
+   localStorage.setItem('knowgacha.progress.v1',JSON.stringify({version:2,initialBonus:ids.length-1,dayOffset:0,openings:ids.map((keywordId,i)=>({keywordId,date:'2026-11-09',openedAt:`2026-11-09T12:00:${String(i%60).padStart(2,'0')}Z`,grant:i?'welcome':'daily'}))}));
   },ids);
   await page.goto(process.env.MAP_TEST_URL||'http://127.0.0.1:8112');await page.getByTestId('atlas-canvas').waitFor({timeout:120000});
   await page.waitForTimeout(8000);
@@ -43,6 +43,6 @@ const ids=load('src/data/keywords.ts').keywords.map(word=>word.id);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.getByText('The round nodes, names, and lines move slowly. Motion pauses while you interact or read details.',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);await context.close();
-  console.log('PASS default 30-topic overview visibly moves without zooming; stable groups; camera/progress unchanged; OS stop reason in Japanese and English',JSON.stringify({scale:JSON.parse(camera).scale,visible:distances.length,maxFourSecondTravel:Math.max(...distances)}));
+  console.log('PASS default overview visibly moves without zooming; stable groups; camera/progress unchanged; OS stop reason in Japanese and English',JSON.stringify({scale:JSON.parse(camera).scale,visible:distances.length,maxFourSecondTravel:Math.max(...distances)}));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1)});

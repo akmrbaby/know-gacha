@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
     await page.addInitScript(() => { Math.random = () => 0; });
     const button = name => page.getByRole('button', { name, exact: true });
     await page.goto(process.env.MAP_TEST_URL || 'http://127.0.0.1:8107');
-    await button('最初の知識をひらく').click({ timeout: 120000 });
+    await button('最初のガチャをひく').click({ timeout: 120000 });
     await page.getByTestId('map-preview').waitFor();
     const progress = await page.evaluate(() => localStorage.getItem('knowgacha.progress.v1'));
     await button('詳細を開く').click();

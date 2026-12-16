@@ -15,7 +15,7 @@ const assert=require('node:assert/strict');
    assert.ok(box.x>page.viewportSize().width*0.65&&box.y<120,'settings is at the top right');
    assert.ok(box.width>=48&&box.height>=48,'settings has a full touch target');
   };
-  await page.goto(url);await button('最初の知識をひらく').waitFor({timeout:120000});
+  await page.goto(url);await button('最初のガチャをひく').waitFor({timeout:120000});
   await topRight('設定を開く');assert.equal(await button('English').count(),0);
   await button('設定を開く').click();await page.getByRole('heading',{name:'設定',exact:true}).waitFor();
   await selected('日本語');const ja=await button('日本語').boundingBox(),en=await button('English').boundingBox();

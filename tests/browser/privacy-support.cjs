@@ -11,7 +11,7 @@ const url=process.env.MAP_TEST_URL || 'http://127.0.0.1:8116';
    await page.addInitScript(()=>{window.externalCalls=[];window.open=(url)=>{window.externalCalls.push(url);if(window.failExternal)throw new Error('blocked');return null;};});
    const button=name=>page.getByRole('button',{name,exact:true});
    const records=()=>page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(key=>key.startsWith('knowgacha.')&&!key.includes('locale')).map(key=>[key,localStorage.getItem(key)])));
-   await page.goto(url);await button(code==='ja'?'最初の知識をひらく':'Open your first discovery').waitFor({timeout:120000});
+   await page.goto(url);await button(code==='ja'?'最初のガチャをひく':'Open your first discovery').waitFor({timeout:120000});
    const before=await records();
    await button(code==='ja'?'設定を開く':'Open settings').click();
    const privacy=button(code==='ja'?'プライバシーポリシー':'Privacy Policy');await privacy.scrollIntoViewIfNeeded();await privacy.click();

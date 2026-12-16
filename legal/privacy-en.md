@@ -10,7 +10,7 @@ KnowGacha is a learning app for discovering concepts outside your usual fields. 
 
 ## 1. Information stored on your device
 
-The app stores discovered topics and dates, records needed to calculate daily draw credits and their start date, welcome draws, language, reminder and badge settings, and your Map position on your device. These records support draw balances, revisiting discoveries, display preferences and notifications. Evaluation builds may also store a development date setting.
+The app stores discovered topics and dates, favorites, records needed to calculate daily draw credits and their start date, welcome draws, language, reminder and badge settings, and your Map position on your device. These records support draw balances, revisiting discoveries, display preferences and notifications. Evaluation builds may also store a development date setting.
 
 The app has no user accounts or feature that synchronizes your discovery history to a server operated by the developer. Device storage may be included in operating-system backups, subject to your OS and backup-service settings.
 

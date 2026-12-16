@@ -117,6 +117,100 @@ test('demo transitions are independent of the persisted acquisition ledger', () 
   assert.equal(JSON.stringify(state), saved);
   assert.deepEqual(restoreProgress(saved), state);
   assert.equal(demoOrder.slice(0, 10).filter((id) => demoGraph.nodes[id].provenance === 'sourced').length, 10);
-  assert.equal(demoOrder.filter((id) => demoGraph.nodes[id].provenance === 'fixture').length, 470);
+  assert.equal(demoOrder.filter((id) => demoGraph.nodes[id].provenance === 'fixture').length, 500 - keywords.length);
   for (const count of [0, 4, 501, 5.5, NaN]) assert.throws(() => demoView(count));
+});
+
+const { discoveries, drawPool } = load('src/knowledge/discoveries.ts');
+const { keywords } = load('src/data/keywords.ts');
+const { cards } = load('src/knowledge/cards.ts');
+const topicIds = keywords.map(word => word.id);
+
+test('all draws have distinct permanent card numbers and illustrations', () => {
+  assert.equal(cards.emergence.number, 18);
+  assert.equal(new Set(topicIds.map(id => cards[id].number)).size, topicIds.length);
+  assert.equal(new Set(topicIds.map(id => cards[id].path)).size, topicIds.length);
+});
+
+test('discoveries use visible concepts and preserve the direction of the original edges', () => {
+  const [photo] = discoveries(baseGraph, ['ethnography'], 'surrealism');
+  assert.equal(photo.other, 'ethnography');
+  assert.equal(photo.via, 'photography');
+  assert.deepEqual(photo.edges.map(e => e.id), ['surrealism-photography', 'ethnography-photography']);
+  assert.deepEqual(discoveries(baseGraph, ['ethnography'], 'ethnography'), []);
+  assert.deepEqual(discoveries(baseGraph, [], 'ethnography'), []);
+  assert.equal(discoveries(baseGraph, ['photography'], 'ethnography')[0].other, 'photography');
+  const direct = {id: 'reverse', sourceId:'ethnography', targetId:'surrealism'};
+  const graph = {...baseGraph, relations:[...baseGraph.relations,direct]};
+  assert.deepEqual(discoveries(graph,['ethnography','ethnography'],'surrealism'), [{other:'ethnography',edges:[direct]}]);
+  const hidden = {...baseGraph, nodes:{...baseGraph.nodes, photography:{kind:'knowledge'}}};
+  assert.deepEqual(discoveries(hidden, ['ethnography'], 'surrealism'), []);
+});
+
+test('all starting topics and every permitted second and third draw yield a linked pair', () => {
+  const pool = opened => drawPool(baseGraph, opened, topicIds.filter(id => !opened.includes(id)));
+  assert.deepEqual(pool([]), topicIds);
+  for (const a of topicIds) {
+    assert.ok(pool([a]).length);
+    for (const b of pool([a])) {
+      const pair = discoveries(baseGraph,[a],b).length;
+      const third = pool([a,b]);
+      assert.ok(third.length);
+      if (pair) assert.equal(third.length,topicIds.length - 2);
+      for (const c of third) {
+        assert.ok(pair || discoveries(baseGraph,[a,b],c).length, [a,b,c].join(','));
+      }
+    }
+  }
+  assert.equal(pool(topicIds.slice(0,3)).length, topicIds.length - 3);
+  const isolated = {...baseGraph,relations:[]};
+  assert.deepEqual(drawPool(isolated, [topicIds[0]], topicIds.slice(1,4)), topicIds.slice(1,4));
+});
+
+test('cross-field links are visible only with both endpoints and reduce the initial 30 to seven groups', () => {
+  const ids = topicIds.filter(id => cards[id].number <= 30);
+  for (const [a,b] of [['user-centered-design','affordance'],['performativity','social-construction'],['bricolage','dada']]) {
+    const [link] = discoveries(baseGraph, [a], b);
+    assert.equal(link.other, a);
+    assert.equal(link.edges[0].evidence.length, 2);
+    assert.ok(!graphForAcquired(baseGraph, [a]).ids.includes(b));
+    assert.ok(!graphForAcquired(baseGraph, [b]).ids.includes(a));
+  }
+  const view = graphForAcquired(baseGraph, ids);
+  const groups = view.ids.map(id => new Set([id]));
+  for (const edge of view.edges) {
+    const a = groups.find(set=>set.has(edge.sourceId)), b = groups.find(set=>set.has(edge.targetId));
+    if (a === b) continue;
+    for (const id of b) a.add(id);
+    groups.splice(groups.indexOf(b), 1);
+  }
+  assert.equal(groups.length,7);
+});
+
+test('collection excludes retired IDs, counts each pair once and suggests only earlier draws', () => {
+  const {collection, revisit, milestone} = load('src/knowledge/collection.ts');
+  const ids = ['ethnography','photography','surrealism','ccd'];
+  const items = ids.map((keywordId,i)=>({keywordId,date:'2026-11-0'+(i+1)}));
+  const book = collection(ids);
+  assert.equal(book.topics.length,3);
+  assert.equal(book.pairs,3);
+  assert.equal(book.categories.reduce((n,c)=>n+c.count,0),3);
+  assert.equal(revisit(items,'2026-11-01',0),undefined);
+  assert.equal(revisit(items,'2026-11-02',0),'ethnography');
+  assert.equal(revisit(items,'2026-11-02',1),undefined);
+  assert.notEqual(revisit(items,'2026-11-04',0),'ccd');
+  assert.deepEqual([4,5,9,10,topicIds.length].map(milestone),[false,true,false,true,true]);
+});
+
+test('share card line breaks retain all text in both languages', () => {
+  const {shareLines} = load('src/knowledge/shareLines.ts');
+  const english = JSON.parse(fs.readFileSync('src/i18n/content-en.json','utf8')).topics;
+  for (const word of load('src/data/keywords.ts').allKeywords) {
+    for (const content of [word, english[word.id]]) {
+      for (const [field,limit] of [['name',10],['category',20],['introduction',15]]) {
+        const text=content[field];
+        assert.equal(shareLines(text,limit).join('').replaceAll(' ',''),text.replaceAll(' ',''));
+      }
+    }
+  }
 });

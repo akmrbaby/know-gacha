@@ -19,6 +19,8 @@ const escape = (s:string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fragments = new RegExp(Object.keys(english).filter(key=>/[\u3040-\u30ff\u3400-\u9fff]/.test(key)).sort((a,b)=>b.length-a.length).map(escape).join('|'),'g');
 const counted = (n:string,word:string) => `${n} ${word}${n==='1'?'':'s'}`;
 const patterns: [RegExp,(...parts:string[])=>string][] = [
+ [/^(\d+)分野・つながった組 (\d+)件$/,(a,b)=>`${counted(a,'field')} · ${counted(b,'connected pair')}`],
+ [/^図鑑に(\d+)語集まりました$/,n=>`${n} topics collected`],
  [/^ガチャをひく（あと(\d+)回）$/,n=>`Open Gacha (${n} left)`],
  [/^現在の残り回数：(\d+)回$/,n=>`Remaining draws: ${n}`],
  [/^初回特典 あと(\d+)回$/,n=>`${n} welcome draws left`],

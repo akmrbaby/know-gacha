@@ -1,10 +1,12 @@
+import { baseGraph } from '../knowledge/base';
+import { drawPool } from '../knowledge/discoveries';
 import { findKeyword, keywords } from '../data/keywords';
 // New installations: 2 welcome draws + the first daily draw = 3.
 export const INITIAL_BONUS = 2;
 // Version 1 had no stored grant amount; preserve its established migration entitlement.
 const LEGACY_INITIAL_BONUS = 9;
 export type Opening = { keywordId: string; date: string; openedAt: string; grant: 'daily' | 'welcome' };
-export type Progress = { version: 3; startedOn: string; initialBonus: number; openings: Opening[]; dayOffset: number };
+export type Progress = { version: 3; favorites?: string[]; startedOn: string; initialBonus: number; openings: Opening[]; dayOffset: number };
 export const STORAGE_KEY = 'knowgacha.progress.v1';
 export function localDate(now = new Date(), offset = 0): string {
   const date = new Date(now); date.setDate(date.getDate() + offset);
@@ -47,15 +49,27 @@ export function restoreProgress(raw: string | null, now = new Date()): Progress 
   // Validate cumulative spending at every recorded day, allowing multiple saved daily grants on one day.
   const sorted=openings.filter(item=>item.grant==='daily').sort((a,b)=>a.date.localeCompare(b.date));
   sorted.forEach((item,i)=>{if(i+1>dayNumber(item.date)-dayNumber(startedOn)+1)throw new Error('Overspent daily grants');});
-  return {version:3,startedOn,initialBonus:bonus,openings,dayOffset:value.dayOffset};
+  const favorites: string[] = Array.isArray(value.favorites)
+    ? [...new Set<string>(value.favorites.filter((id: unknown): id is string => typeof id === 'string' && ids.has(id)))]
+    : [];
+  return {version:3,startedOn,initialBonus:bonus,openings,dayOffset:value.dayOffset,
+    ...(favorites.length ? {favorites} : {})};
+}
+
+export function toggleSaved(progress: Progress, id: string): Progress {
+  if (!progress.openings.some(o => o.keywordId === id)) return progress;
+  const favorites = new Set(progress.favorites);
+  if (!favorites.delete(id)) favorites.add(id);
+  return { ...progress, favorites: [...favorites] };
 }
 export function openForDate(progress: Progress, date: string, random = Math.random, now = new Date()): Progress {
   const balance=allowance(progress,date);
   if(balance.total<=0)return progress;
   const remaining=keywords.filter(word=>!progress.openings.some(item=>item.keywordId===word.id));
   if(!remaining.length)return progress;
-  const word=remaining[Math.floor(random()*remaining.length)];
-  return {...progress,openings:[...progress.openings,{keywordId:word.id,date:grantDate(progress,date),openedAt:now.toISOString(),grant:balance.daily?'daily':'welcome'}]};
+  const pool = drawPool(baseGraph, progress.openings.map(item => item.keywordId), remaining.map(word => word.id));
+  const keywordId = pool[Math.floor(random() * pool.length)];
+  return {...progress,openings:[...progress.openings,{keywordId,date:grantDate(progress,date),openedAt:now.toISOString(),grant:balance.daily?'daily':'welcome'}]};
 }
 
 export async function loadSavedProgress(storage:{getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<void>},now=new Date()){

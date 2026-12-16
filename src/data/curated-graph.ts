@@ -485,5 +485,59 @@ export const curatedRelations: Relation[] = [
         "url": "https://jackbalkin.yale.edu/2-bricolage-and-construction-cultural-software-0"
       }
     ]
+  },
+  {
+    "id": "user-centered-design--affordance",
+    "sourceId": "user-centered-design",
+    "targetId": "affordance",
+    "ownerId": "user-centered-design",
+    "label": "使う人にとって何ができるか",
+    "explanation": "重い扉を考えてみましょう。押して開けられるかは、扉の重さと使う人の力の関係で変わります。設計の段階で実際の利用者に試してもらうと、この違いに気づけます。",
+    "evidence": [
+      {
+        "title": "OECS: Affordances",
+        "url": "https://oecs.mit.edu/pub/984ungzu"
+      },
+      {
+        "title": "GOV.UK: Understand users and their needs",
+        "url": "https://www.gov.uk/service-manual/service-standard/point-1-understand-user-needs"
+      }
+    ]
+  },
+  {
+    "id": "performativity--social-construction",
+    "sourceId": "performativity",
+    "targetId": "social-construction",
+    "ownerId": "performativity",
+    "label": "言葉と制度が働くとき",
+    "explanation": "会議の終了を告げる一言が効力を持つのは、誰にその権限があるかという取り決めがあるからです。言葉が何をするかと、その効力を支える社会的な取り決めの両方に注目できます。",
+    "evidence": [
+      {
+        "title": "Stanford Encyclopedia: Speech Acts",
+        "url": "https://plato.stanford.edu/entries/speech-acts/"
+      },
+      {
+        "title": "Stanford Encyclopedia: Social Construction",
+        "url": "https://plato.stanford.edu/entries/social-construction-naturalistic/"
+      }
+    ]
+  },
+  {
+    "id": "bricolage--dada",
+    "sourceId": "bricolage",
+    "targetId": "dada",
+    "ownerId": "bricolage",
+    "label": "手元の素材を組み替える",
+    "explanation": "ダダの作家が新聞の切り抜きなどを組み合わせたコラージュを、手元の素材を使って新しいものを作るブリコラージュの視点から眺めてみましょう。ここでは制作の方法を比べています。",
+    "evidence": [
+      {
+        "title": "MoMA: Chance Creations",
+        "url": "https://www.moma.org/collection/terms/dada/chance-creations-collage-photomontage-and-assemblage"
+      },
+      {
+        "title": "Yale: Bricolage and Cultural Software",
+        "url": "https://jackbalkin.yale.edu/2-bricolage-and-construction-cultural-software-0"
+      }
+    ]
   }
 ];
